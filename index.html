@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra-Realistic Dot Food Game</title>
+<style>
+body { margin:0; font-family:Arial,sans-serif; text-align:center; overflow:hidden; background:#87ceeb; }
+#gameArea { position:relative; display:inline-block; }
+canvas { display:block; margin:10px auto; border:3px solid #333; border-radius:10px; box-shadow:0 0 25px rgba(0,0,0,0.4); background:#87ceeb; }
+#info { color:#fff; font-size:18px; font-weight:bold; text-shadow:2px 2px 5px #000;}
+#countdown { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:80px; color:#ff0; text-shadow:5px 5px 10px #000; pointer-events:none; transition: transform 0.2s; }
+#nameInputs { margin-top:10px; }
+input { padding:6px 10px; margin:5px; border-radius:5px; border:1px solid #555; }
+button { padding:7px 15px; border:none; background:#007bff; color:white; border-radius:6px; cursor:pointer; font-weight:bold; transition:0.2s; }
+button:hover { background:#0056b3; }
+</style>
+</head>
+<body>
+
+<h2 style="color:#fff;">🌄 Ultra-Realistic Dot Food Game - 4 Player ⚡</h2>
+
+<div id="nameInputs">
+  <input id="p1Name" placeholder="Player 1" value="Player 1">
+  <input id="p2Name" placeholder="Player 2" value="Player 2">
+  <input id="p3Name" placeholder="Computer 1" value="CPU 1">
+  <input id="p4Name" placeholder="Computer 2" value="CPU 2">
+  <button onclick="startCountdown()">Start Game</button>
+  <button onclick="restartGame()">Restart</button>
+</div>
+
+<div id="gameArea">
+  <div id="countdown"></div>
+  <canvas id="game" width="900" height="550"></canvas>
+</div>
+
+<div id="info"></div>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/audio/2023/04/24/audio_69dd4e8c87.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+const info=document.getElementById("info"),countdown=document.getElementById("countdown");
+const music=document.getElementById("bgMusic");
+
+let bgGradient=null, timeLeft=60, gameRunning=false, keys={};
+let particles=[];
+
+// Players
+let players=[
+  {x:150,y:275,r:22,color:"blue",food:0,name:"Player 1",energy:false,bounce:0,type:"mouse"},
+  {x:750,y:275,r:22,color:"orange",food:0,name:"Player 2",energy:false,bounce:0,type:"keyboard"},
+  {x:150,y:150,r:22,color:"purple",food:0,name:"CPU 1",energy:false,bounce:0,type:"ai"},
+  {x:750,y:400,r:22,color:"pink",food:0,name:"CPU 2",energy:false,bounce:0,type:"ai"}
+];
+
+// Food & Energy
+let food={x:450,y:275,r:12,color:"gold",bounce:0};
+let energy={x:Math.random()*860+20,y:Math.random()*510+20,r:18,color:"orangered",active:true,bounce:0};
+
+// Mouse movement
+canvas.addEventListener("mousemove",e=>{
+  const rect=canvas.getBoundingClientRect();
+  players[0].x=e.clientX-rect.left;
+  players[0].y=e.clientY-rect.top;
+});
+
+// Keyboard
+document.addEventListener("keydown",e=>keys[e.key]=true);
+document.addEventListener("keyup",e=>keys[e.key]=false);
+
+// Reset
+function resetFood(){food.x=Math.random()*860+20; food.y=Math.random()*510+20;}
+function resetEnergy(){energy.x=Math.random()*860+20; energy.y=Math.random()*510+20; energy.active=true;}
+
+// Draw players, food, energy
+function drawCircle(obj){
+  // Shadow for depth
+  ctx.shadowColor="rgba(0,0,0,0.5)";
+  ctx.shadowBlur=15;
+  ctx.beginPath();
+  ctx.arc(obj.x,obj.y+obj.bounce,obj.r,0,Math.PI*2);
+  ctx.fillStyle=obj.color; ctx.fill();
+  ctx.shadowBlur=0;
+
+  ctx.font="16px Arial"; ctx.fillStyle="black"; ctx.textAlign="center";
+  ctx.fillText(obj.name,obj.x,obj.y-obj.r-15);
+
+  // Energy glow
+  if(obj.energy){
+    ctx.beginPath();
+    ctx.arc(obj.x,obj.y,obj.r+5+Math.sin(Date.now()/100)*5,0,Math.PI*2);
+    ctx.strokeStyle="rgba(255,255,0,0.8)"; ctx.lineWidth=4; ctx.stroke();
+  }
+}
+
+// AI movement
+function aiMove(player){
+  const dx=food.x-player.x, dy=food.y-player.y;
+  const dist=Math.hypot(dx,dy);
+  if(dist>1){ const speed=5; player.x+=(dx/dist)*speed; player.y+=(dy/dist)*speed; }
+}
+
+// Particle effect
+function createParticles(x,y,color){
+  for(let i=0;i<12;i++){
+    particles.push({x,y,vx:(Math.random()-0.5)*5,vy:(Math.random()-0.5)*5,r:Math.random()*4+1,color,life:40});
+  }
+}
+
+// Update
+function update(){
+  // Player2 keyboard
+  const p2=players[1];
+  if(keys["ArrowUp"]) p2.y-=5;
+  if(keys["ArrowDown"]) p2.y+=5;
+  if(keys["ArrowLeft"]) p2.x-=5;
+  if(keys["ArrowRight"]) p2.x+=5;
+  p2.x=Math.max(20,Math.min(880,p2.x));
+  p2.y=Math.max(20,Math.min(530,p2.y));
+
+  // AI
+  for(let i=2;i<4;i++) aiMove(players[i]);
+
+  const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+  players.forEach(p=>{
+    if(d(p,food)<p.r+food.r){ p.food+=(p.energy?2:1); p.bounce=-12; createParticles(food.x,food.y,"yellow"); resetFood(); }
+    if(energy.active && d(p,energy)<p.r+energy.r){ activateEnergy(p); }
+  });
+
+  // Bounce
+  players.concat([food,energy]).forEach(o=>{ if(o.bounce<0) o.bounce+=1.5; if(o.bounce>0) o.bounce=0; });
+
+  // Particles
+  particles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.life--; });
+  particles=particles.filter(p=>p.life>0);
+}
+
+// Activate Energy
+function activateEnergy(p){
+  p.energy=true; energy.active=false; p.color="lime";
+  setTimeout(()=>{ p.energy=false; p.color=(p===players[0]?"blue":p===players[1]?"orange":p===players[2]?"purple":"pink"); resetEnergy(); },5000);
+}
+
+// Draw
+function draw(){
+  // 3D style background
+  const grad=ctx.createLinearGradient(0,0,0,canvas.height);
+  grad.addColorStop(0,"#87ceeb");
+  grad.addColorStop(0.5,"#ccefff");
+  grad.addColorStop(1,"#fff");
+  ctx.fillStyle=grad; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // Draw energy
+  if(energy.active){
+    ctx.shadowColor="orange"; ctx.shadowBlur=20;
+    ctx.beginPath(); ctx.arc(energy.x,energy.y+energy.bounce,energy.r,0,Math.PI*2);
+    ctx.fillStyle="rgba(255,69,0,0.8)"; ctx.fill(); ctx.shadowBlur=0;
+  }
+
+  // Food
+  drawCircle(food);
+
+  // Particles
+  particles.forEach(p=>{
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color; ctx.fill();
+  });
+
+  // Players
+  players.forEach(drawCircle);
+}
+
+// Loop
+function loop(){ if(gameRunning){update();draw();}else draw(); requestAnimationFrame(loop); }
+
+// Countdown
+function startCountdown(){
+  players[0].name=document.getElementById("p1Name").value||"Player 1";
+  players[1].name=document.getElementById("p2Name").value||"Player 2";
+  players[2].name=document.getElementById("p3Name").value||"CPU 1";
+  players[3].name=document.getElementById("p4Name").value||"CPU 2";
+  players.forEach(p=>p.food=0); timeLeft=60;
+
+  countdown.textContent="3"; countdown.style.transform="scale(1)";
+  let count=3; music.play().catch(()=>{});
+  const t=setInterval(()=>{
+    countdown.style.transform="scale(1.5)";
+    count--; if(count>0) countdown.textContent=count;
+    else { clearInterval(t); countdown.textContent="GO!"; setTimeout(()=>{countdown.textContent=""; startGame();},700); }
+  },1000);
+}
+
+function startGame(){
+  gameRunning=true;
+  const t=setInterval(()=>{
+    if(!gameRunning) return clearInterval(t);
+    timeLeft--;
+    info.textContent=players.map(p=>`${p.name} Food: ${p.food}`).join(" | ") + ` | Time: ${timeLeft}`;
+    if(timeLeft<=0){
+      clearInterval(t); gameRunning=false; music.pause();
+      const maxFood=Math.max(...players.map(p=>p.food));
+      const winners=players.filter(p=>p.food===maxFood).map(p=>p.name);
+      countdown.textContent=winners.join(", ") + " Wins! 🎉";
+      // Confetti
+      for(let i=0;i<80;i++) particles.push({x:Math.random()*900,y:Math.random()*550,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.5)*6,r:Math.random()*5+2,color:"#ff0",life:60});
+    }
+  },1000);
+}
+
+function restartGame(){
+  music.pause(); music.currentTime=0;
+  players.forEach((p,i)=>{ p.food=0; p.energy=false; p.color=(i===0?"blue":i===1?"orange":i===2?"purple":"pink"); });
+  timeLeft=60; resetFood(); resetEnergy();
+  info.textContent=players.map(p=>`${p.name} Food: ${p.food}`).join(" | ") + ` | Time: ${timeLeft}`;
+  countdown.textContent="Restarted!";
+  setTimeout(()=>{ countdown.textContent=""; startCountdown(); },1000);
+}
+
+resetFood(); draw(); loop();
+</script>
+</body>
+</html>
