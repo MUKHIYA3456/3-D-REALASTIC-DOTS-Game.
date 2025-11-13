@@ -1,226 +1,789 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ultra-Realistic Dot Food Game</title>
-<style>
-body { margin:0; font-family:Arial,sans-serif; text-align:center; overflow:hidden; background:#87ceeb; }
-#gameArea { position:relative; display:inline-block; }
-canvas { display:block; margin:10px auto; border:3px solid #333; border-radius:10px; box-shadow:0 0 25px rgba(0,0,0,0.4); background:#87ceeb; }
-#info { color:#fff; font-size:18px; font-weight:bold; text-shadow:2px 2px 5px #000;}
-#countdown { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:80px; color:#ff0; text-shadow:5px 5px 10px #000; pointer-events:none; transition: transform 0.2s; }
-#nameInputs { margin-top:10px; }
-input { padding:6px 10px; margin:5px; border-radius:5px; border:1px solid #555; }
-button { padding:7px 15px; border:none; background:#007bff; color:white; border-radius:6px; cursor:pointer; font-weight:bold; transition:0.2s; }
-button:hover { background:#0056b3; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxe Chocolatier - Premium Artisan Chocolates</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-chocolate: #3E2723;
+            --milk-chocolate: #5D4037;
+            --light-chocolate: #8D6E63;
+            --gold: #D4AF37;
+            --cream: #FFF8E7;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            color: var(--dark-chocolate);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(62, 39, 35, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        nav .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        nav a {
+            color: var(--cream);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.3s ease;
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover {
+            color: var(--gold);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(135deg, #3E2723 0%, #5D4037 50%, #8D6E63 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            padding: 2rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            color: var(--cream);
+            font-weight: 300;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 3rem;
+            background: var(--gold);
+            color: var(--dark-chocolate);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.5);
+            background: #E5C158;
+        }
+
+        /* Section Styles */
+        section {
+            padding: 5rem 5%;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--dark-chocolate);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--light-chocolate);
+            margin-bottom: 4rem;
+            font-weight: 300;
+        }
+
+        /* Products Section */
+        #products {
+            background: var(--cream);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #5D4037 0%, #8D6E63 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .product-info {
+            padding: 2rem;
+        }
+
+        .product-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-chocolate);
+        }
+
+        .product-info p {
+            color: var(--light-chocolate);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        /* About Section */
+        #about {
+            background: var(--white);
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-image {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(135deg, #3E2723 0%, #5D4037 50%, #8D6E63 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-image::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .about-text h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--dark-chocolate);
+        }
+
+        .about-text p {
+            font-size: 1.1rem;
+            color: var(--light-chocolate);
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+
+        /* Features Section */
+        #features {
+            background: var(--dark-chocolate);
+            color: var(--cream);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--gold);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+
+        .feature-card p {
+            color: var(--cream);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Contact Section */
+        #contact {
+            background: var(--cream);
+        }
+
+        .contact-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .contact-form {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark-chocolate);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Lato', sans-serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--gold);
+            color: var(--dark-chocolate);
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .submit-button:hover {
+            background: #E5C158;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-chocolate);
+            color: var(--cream);
+            text-align: center;
+            padding: 3rem 5%;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-content p {
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-links a {
+            color: var(--gold);
+            font-size: 1.5rem;
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+
+        .social-links a:hover {
+            color: var(--cream);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--cream);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            nav ul {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--dark-chocolate);
+                padding: 2rem;
+                gap: 1rem;
+            }
+
+            nav ul.active {
+                display: flex;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                padding: 3rem 5%;
+            }
+        }
+
+        /* Scroll Animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
 </head>
 <body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="logo">LUXE</div>
+            <button class="mobile-menu-toggle" onclick="toggleMenu()">☰</button>
+            <ul id="navMenu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
 
-<h2 style="color:#fff;">🌄 Ultra-Realistic Dot Food Game - 4 Player ⚡</h2>
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Artisan Chocolates</h1>
+            <p>Handcrafted perfection in every bite. Experience the finest Belgian chocolate, crafted with passion and precision.</p>
+            <a href="#products" class="cta-button">Explore Collection</a>
+        </div>
+    </section>
 
-<div id="nameInputs">
-  <input id="p1Name" placeholder="Player 1" value="Player 1">
-  <input id="p2Name" placeholder="Player 2" value="Player 2">
-  <input id="p3Name" placeholder="Computer 1" value="CPU 1">
-  <input id="p4Name" placeholder="Computer 2" value="CPU 2">
-  <button onclick="startCountdown()">Start Game</button>
-  <button onclick="restartGame()">Restart</button>
-</div>
+    <!-- Products Section -->
+    <section id="products">
+        <div class="container">
+            <h2 class="section-title">Our Collection</h2>
+            <p class="section-subtitle">Discover our exquisite range of handcrafted chocolates</p>
+            
+            <div class="products-grid">
+                <div class="product-card fade-in">
+                    <div class="product-image"></div>
+                    <div class="product-info">
+                        <h3>Dark Elegance</h3>
+                        <p>Rich 70% dark chocolate with hints of vanilla and sea salt</p>
+                        <div class="product-price">$24.99</div>
+                    </div>
+                </div>
 
-<div id="gameArea">
-  <div id="countdown"></div>
-  <canvas id="game" width="900" height="550"></canvas>
-</div>
+                <div class="product-card fade-in">
+                    <div class="product-image" style="background: linear-gradient(135deg, #8D6E63 0%, #A1887F 100%);"></div>
+                    <div class="product-info">
+                        <h3>Milk Delight</h3>
+                        <p>Smooth milk chocolate with caramel and hazelnut pieces</p>
+                        <div class="product-price">$22.99</div>
+                    </div>
+                </div>
 
-<div id="info"></div>
+                <div class="product-card fade-in">
+                    <div class="product-image" style="background: linear-gradient(135deg, #BCAAA4 0%, #D7CCC8 100%);"></div>
+                    <div class="product-info">
+                        <h3>White Bliss</h3>
+                        <p>Creamy white chocolate infused with Madagascar vanilla</p>
+                        <div class="product-price">$23.99</div>
+                    </div>
+                </div>
 
-<audio id="bgMusic" loop>
-  <source src="https://cdn.pixabay.com/audio/2023/04/24/audio_69dd4e8c87.mp3" type="audio/mpeg">
-</audio>
+                <div class="product-card fade-in">
+                    <div class="product-image" style="background: linear-gradient(135deg, #4E342E 0%, #6D4C41 100%);"></div>
+                    <div class="product-info">
+                        <h3>Truffle Collection</h3>
+                        <p>Assorted handmade truffles with exotic flavors</p>
+                        <div class="product-price">$34.99</div>
+                    </div>
+                </div>
 
-<script>
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
-const info=document.getElementById("info"),countdown=document.getElementById("countdown");
-const music=document.getElementById("bgMusic");
+                <div class="product-card fade-in">
+                    <div class="product-image" style="background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);"></div>
+                    <div class="product-info">
+                        <h3>Gold Reserve</h3>
+                        <p>Premium chocolate with 24k gold flakes and champagne</p>
+                        <div class="product-price">$49.99</div>
+                    </div>
+                </div>
 
-let bgGradient=null, timeLeft=60, gameRunning=false, keys={};
-let particles=[];
+                <div class="product-card fade-in">
+                    <div class="product-image" style="background: linear-gradient(135deg, #795548 0%, #8D6E63 100%);"></div>
+                    <div class="product-info">
+                        <h3>Seasonal Special</h3>
+                        <p>Limited edition flavors crafted for the season</p>
+                        <div class="product-price">$27.99</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-// Players
-let players=[
-  {x:150,y:275,r:22,color:"blue",food:0,name:"Player 1",energy:false,bounce:0,type:"mouse"},
-  {x:750,y:275,r:22,color:"orange",food:0,name:"Player 2",energy:false,bounce:0,type:"keyboard"},
-  {x:150,y:150,r:22,color:"purple",food:0,name:"CPU 1",energy:false,bounce:0,type:"ai"},
-  {x:750,y:400,r:22,color:"pink",food:0,name:"CPU 2",energy:false,bounce:0,type:"ai"}
-];
+    <!-- About Section -->
+    <section id="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-image"></div>
+                <div class="about-text fade-in">
+                    <h2>Our Story</h2>
+                    <p>Founded in 1985, Luxe Chocolatier has been crafting the finest artisan chocolates for over three decades. Our master chocolatiers combine traditional Belgian techniques with innovative flavors to create unforgettable experiences.</p>
+                    <p>Every piece is handcrafted using only the finest ingredients sourced from sustainable farms around the world. We believe in quality over quantity, ensuring each chocolate is a masterpiece.</p>
+                    <p>From bean to bar, we control every step of the process, guaranteeing the exceptional taste and texture that has made us a favorite among chocolate connoisseurs worldwide.</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-// Food & Energy
-let food={x:450,y:275,r:12,color:"gold",bounce:0};
-let energy={x:Math.random()*860+20,y:Math.random()*510+20,r:18,color:"orangered",active:true,bounce:0};
+    <!-- Features Section -->
+    <section id="features">
+        <div class="container">
+            <h2 class="section-title" style="color: var(--gold);">Why Choose Luxe</h2>
+            <p class="section-subtitle" style="color: var(--cream);">Excellence in every aspect</p>
+            
+            <div class="features-grid">
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">🌱</div>
+                    <h3>Sustainable</h3>
+                    <p>We source our cocoa from certified sustainable farms, ensuring fair trade and environmental responsibility.</p>
+                </div>
 
-// Mouse movement
-canvas.addEventListener("mousemove",e=>{
-  const rect=canvas.getBoundingClientRect();
-  players[0].x=e.clientX-rect.left;
-  players[0].y=e.clientY-rect.top;
-});
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">👨‍🍳</div>
+                    <h3>Handcrafted</h3>
+                    <p>Each chocolate is meticulously crafted by our master chocolatiers with decades of experience.</p>
+                </div>
 
-// Keyboard
-document.addEventListener("keydown",e=>keys[e.key]=true);
-document.addEventListener("keyup",e=>keys[e.key]=false);
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">✨</div>
+                    <h3>Premium Quality</h3>
+                    <p>Only the finest ingredients make it into our chocolates. No compromises, ever.</p>
+                </div>
 
-// Reset
-function resetFood(){food.x=Math.random()*860+20; food.y=Math.random()*510+20;}
-function resetEnergy(){energy.x=Math.random()*860+20; energy.y=Math.random()*510+20; energy.active=true;}
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">🎁</div>
+                    <h3>Gift Ready</h3>
+                    <p>Beautiful packaging that makes every purchase perfect for gifting to your loved ones.</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-// Draw players, food, energy
-function drawCircle(obj){
-  // Shadow for depth
-  ctx.shadowColor="rgba(0,0,0,0.5)";
-  ctx.shadowBlur=15;
-  ctx.beginPath();
-  ctx.arc(obj.x,obj.y+obj.bounce,obj.r,0,Math.PI*2);
-  ctx.fillStyle=obj.color; ctx.fill();
-  ctx.shadowBlur=0;
+    <!-- Contact Section -->
+    <section id="contact">
+        <div class="container">
+            <h2 class="section-title">Get In Touch</h2>
+            <p class="section-subtitle">We'd love to hear from you</p>
+            
+            <div class="contact-content">
+                <form class="contact-form fade-in" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-button">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
 
-  ctx.font="16px Arial"; ctx.fillStyle="black"; ctx.textAlign="center";
-  ctx.fillText(obj.name,obj.x,obj.y-obj.r-15);
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="logo" style="margin-bottom: 1rem;">LUXE</div>
+            <p>Premium Artisan Chocolates Since 1985</p>
+            <p>123 Chocolate Avenue, Sweet City, SC 12345</p>
+            <p>Phone: (555) 123-4567 | Email: info@luxechocolatier.com</p>
+            <div class="social-links">
+                <a href="#" title="Facebook">Facebook</a>
+                <a href="#" title="Instagram">Instagram</a>
+                <a href="#" title="Twitter">Twitter</a>
+            </div>
+            <p style="margin-top: 2rem; font-size: 0.9rem; opacity: 0.7;">&copy; 2024 Luxe Chocolatier. All rights reserved.</p>
+        </div>
+    </footer>
 
-  // Energy glow
-  if(obj.energy){
-    ctx.beginPath();
-    ctx.arc(obj.x,obj.y,obj.r+5+Math.sin(Date.now()/100)*5,0,Math.PI*2);
-    ctx.strokeStyle="rgba(255,255,0,0.8)"; ctx.lineWidth=4; ctx.stroke();
-  }
-}
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    // Close mobile menu if open
+                    document.getElementById('navMenu').classList.remove('active');
+                }
+            });
+        });
 
-// AI movement
-function aiMove(player){
-  const dx=food.x-player.x, dy=food.y-player.y;
-  const dist=Math.hypot(dx,dy);
-  if(dist>1){ const speed=5; player.x+=(dx/dist)*speed; player.y+=(dy/dist)*speed; }
-}
+        // Mobile menu toggle
+        function toggleMenu() {
+            document.getElementById('navMenu').classList.toggle('active');
+        }
 
-// Particle effect
-function createParticles(x,y,color){
-  for(let i=0;i<12;i++){
-    particles.push({x,y,vx:(Math.random()-0.5)*5,vy:(Math.random()-0.5)*5,r:Math.random()*4+1,color,life:40});
-  }
-}
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
 
-// Update
-function update(){
-  // Player2 keyboard
-  const p2=players[1];
-  if(keys["ArrowUp"]) p2.y-=5;
-  if(keys["ArrowDown"]) p2.y+=5;
-  if(keys["ArrowLeft"]) p2.x-=5;
-  if(keys["ArrowRight"]) p2.x+=5;
-  p2.x=Math.max(20,Math.min(880,p2.x));
-  p2.y=Math.max(20,Math.min(530,p2.y));
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
 
-  // AI
-  for(let i=2;i<4;i++) aiMove(players[i]);
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
 
-  const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+        // Form submission
+        function handleSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const message = document.getElementById('message').value;
+            
+            alert(`Thank you, ${name}! We've received your message and will get back to you at ${email} soon.`);
+            event.target.reset();
+        }
 
-  players.forEach(p=>{
-    if(d(p,food)<p.r+food.r){ p.food+=(p.energy?2:1); p.bounce=-12; createParticles(food.x,food.y,"yellow"); resetFood(); }
-    if(energy.active && d(p,energy)<p.r+energy.r){ activateEnergy(p); }
-  });
+        // Add active state to nav on scroll
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('nav a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 100)) {
+                    current = section.getAttribute('id');
+                }
+            });
 
-  // Bounce
-  players.concat([food,energy]).forEach(o=>{ if(o.bounce<0) o.bounce+=1.5; if(o.bounce>0) o.bounce=0; });
-
-  // Particles
-  particles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.life--; });
-  particles=particles.filter(p=>p.life>0);
-}
-
-// Activate Energy
-function activateEnergy(p){
-  p.energy=true; energy.active=false; p.color="lime";
-  setTimeout(()=>{ p.energy=false; p.color=(p===players[0]?"blue":p===players[1]?"orange":p===players[2]?"purple":"pink"); resetEnergy(); },5000);
-}
-
-// Draw
-function draw(){
-  // 3D style background
-  const grad=ctx.createLinearGradient(0,0,0,canvas.height);
-  grad.addColorStop(0,"#87ceeb");
-  grad.addColorStop(0.5,"#ccefff");
-  grad.addColorStop(1,"#fff");
-  ctx.fillStyle=grad; ctx.fillRect(0,0,canvas.width,canvas.height);
-
-  // Draw energy
-  if(energy.active){
-    ctx.shadowColor="orange"; ctx.shadowBlur=20;
-    ctx.beginPath(); ctx.arc(energy.x,energy.y+energy.bounce,energy.r,0,Math.PI*2);
-    ctx.fillStyle="rgba(255,69,0,0.8)"; ctx.fill(); ctx.shadowBlur=0;
-  }
-
-  // Food
-  drawCircle(food);
-
-  // Particles
-  particles.forEach(p=>{
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-    ctx.fillStyle=p.color; ctx.fill();
-  });
-
-  // Players
-  players.forEach(drawCircle);
-}
-
-// Loop
-function loop(){ if(gameRunning){update();draw();}else draw(); requestAnimationFrame(loop); }
-
-// Countdown
-function startCountdown(){
-  players[0].name=document.getElementById("p1Name").value||"Player 1";
-  players[1].name=document.getElementById("p2Name").value||"Player 2";
-  players[2].name=document.getElementById("p3Name").value||"CPU 1";
-  players[3].name=document.getElementById("p4Name").value||"CPU 2";
-  players.forEach(p=>p.food=0); timeLeft=60;
-
-  countdown.textContent="3"; countdown.style.transform="scale(1)";
-  let count=3; music.play().catch(()=>{});
-  const t=setInterval(()=>{
-    countdown.style.transform="scale(1.5)";
-    count--; if(count>0) countdown.textContent=count;
-    else { clearInterval(t); countdown.textContent="GO!"; setTimeout(()=>{countdown.textContent=""; startGame();},700); }
-  },1000);
-}
-
-function startGame(){
-  gameRunning=true;
-  const t=setInterval(()=>{
-    if(!gameRunning) return clearInterval(t);
-    timeLeft--;
-    info.textContent=players.map(p=>`${p.name} Food: ${p.food}`).join(" | ") + ` | Time: ${timeLeft}`;
-    if(timeLeft<=0){
-      clearInterval(t); gameRunning=false; music.pause();
-      const maxFood=Math.max(...players.map(p=>p.food));
-      const winners=players.filter(p=>p.food===maxFood).map(p=>p.name);
-      countdown.textContent=winners.join(", ") + " Wins! 🎉";
-      // Confetti
-      for(let i=0;i<80;i++) particles.push({x:Math.random()*900,y:Math.random()*550,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.5)*6,r:Math.random()*5+2,color:"#ff0",life:60});
-    }
-  },1000);
-}
-
-function restartGame(){
-  music.pause(); music.currentTime=0;
-  players.forEach((p,i)=>{ p.food=0; p.energy=false; p.color=(i===0?"blue":i===1?"orange":i===2?"purple":"pink"); });
-  timeLeft=60; resetFood(); resetEnergy();
-  info.textContent=players.map(p=>`${p.name} Food: ${p.food}`).join(" | ") + ` | Time: ${timeLeft}`;
-  countdown.textContent="Restarted!";
-  setTimeout(()=>{ countdown.textContent=""; startCountdown(); },1000);
-}
-
-resetFood(); draw(); loop();
-</script>
+            navLinks.forEach(link => {
+                link.style.color = '';
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.style.color = 'var(--gold)';
+                }
+            });
+        });
+    </script>
 </body>
 </html>
